@@ -1,0 +1,704 @@
+{
+  "identifier": "aiexpatjobs",
+  "name": "AI Expat Jobs",
+  "version": "1.0.0",
+  "description": "Search open AI, ML and data jobs in the UK, the Netherlands and Germany, and check whether an employer is on the UK or Dutch visa-sponsor register. Updated daily. Read-only, no sign-in.",
+  "author": "AI Expat Jobs",
+  "authorUrl": "https://aiexpatjobs.com",
+  "homepage": "https://aiexpatjobs.com",
+  "cloudEndpoint": "https://aiexpatjobs.com/mcp",
+  "category": "business",
+  "icon": "https://aiexpatjobs.com/favicon.svg",
+  "tags": [
+    "jobs",
+    "job-search",
+    "ai-jobs",
+    "visa-sponsorship",
+    "relocation",
+    "uk",
+    "netherlands",
+    "germany"
+  ],
+  "tools": [
+    {
+      "name": "search_jobs",
+      "title": "Search jobs",
+      "description": "Search open AI, ML and data roles in the UK, the Netherlands and Germany, newest first. UK and Dutch roles are only at employers on the official visa-sponsor registers. Use this for requests like \"ML engineer jobs in London that mention visa sponsorship\". All filters are optional and combine with AND. Being on a register means the employer can sponsor, not that the role does: visa_mentioned narrows to postings that say so themselves.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Words to find in the title, company or location, such as \"llm engineer\". Use role_type for a whole category."
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "UK",
+              "NL",
+              "DE"
+            ],
+            "description": "UK, NL (Netherlands) or DE (Germany)."
+          },
+          "location": {
+            "type": "string",
+            "description": "City or area, such as London, Amsterdam, Berlin or Remote."
+          },
+          "role_type": {
+            "type": "string",
+            "enum": [
+              "ai_eng",
+              "fde",
+              "research",
+              "data_science"
+            ],
+            "description": "ai_eng: AI and ML engineering. fde: forward-deployed engineering. research: AI research. data_science: data science."
+          },
+          "seniority": {
+            "type": "string",
+            "enum": [
+              "entry",
+              "mid",
+              "senior",
+              "staff_principal",
+              "manager",
+              "unspecified"
+            ],
+            "description": "Seniority as read from the posting."
+          },
+          "company": {
+            "type": "string",
+            "description": "Employer name, or part of it."
+          },
+          "visa_mentioned": {
+            "type": "boolean",
+            "description": "true: only postings that mention visa sponsorship. false: only postings that don't."
+          },
+          "relocation_mentioned": {
+            "type": "boolean",
+            "description": "true: only postings that offer relocation support. false: only postings that don't."
+          },
+          "pay_stated": {
+            "type": "boolean",
+            "description": "true: only postings that state pay. false: only postings that don't."
+          },
+          "no_local_language_required": {
+            "type": "boolean",
+            "description": "true: leave out postings that require Dutch or German."
+          },
+          "no_local_residence_required": {
+            "type": "boolean",
+            "description": "true: leave out postings that say the candidate must already live in the country."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "description": "Most roles to return (1 to 50). Default 20."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Roles to skip, for paging. Use nextOffset from the last result."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "asOf": {
+            "type": "string",
+            "description": "Date the data was last refreshed."
+          },
+          "registersChecked": {
+            "type": "object",
+            "description": "Date each country's register or data was last checked."
+          },
+          "note": {
+            "type": "string",
+            "description": "What being on a register does and doesn't mean. Pass this on to the user."
+          },
+          "total": {
+            "type": "integer",
+            "description": "Roles matching the filters."
+          },
+          "returned": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "nextOffset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Pass as offset for the next page; null on the last page."
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "company": {
+                  "type": "string"
+                },
+                "roleType": {
+                  "type": "string"
+                },
+                "seniority": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "countries": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "location": {
+                  "type": "string"
+                },
+                "pay": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Stated pay, only when the posting gives it."
+                },
+                "visaMentioned": {
+                  "type": "boolean",
+                  "description": "The posting itself mentions visa sponsorship."
+                },
+                "visaQuote": {
+                  "type": "string"
+                },
+                "relocation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "offered or not_offered; null when the posting doesn't say."
+                },
+                "relocationQuote": {
+                  "type": "string"
+                },
+                "localResidenceRequired": {
+                  "type": "boolean",
+                  "description": "The posting says the candidate must already live in the country."
+                },
+                "residencyQuote": {
+                  "type": "string"
+                },
+                "languageRequired": {
+                  "type": "object",
+                  "description": "Dutch or German, each required or preferred, only when the posting says so."
+                },
+                "onRegisterAs": {
+                  "type": "object",
+                  "description": "Legal entity on each sponsor register. Empty for a role only in Germany."
+                },
+                "firstSeen": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "First day the role was listed (YYYY-MM-DD)."
+                },
+                "page": {
+                  "type": "string",
+                  "description": "The role's page on AI Expat Jobs."
+                },
+                "employerPage": {
+                  "type": "string"
+                },
+                "apply": {
+                  "type": "string",
+                  "description": "The employer's own posting."
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "company",
+                "countries",
+                "location",
+                "page",
+                "apply"
+              ]
+            }
+          }
+        },
+        "required": [
+          "source",
+          "asOf",
+          "note",
+          "total",
+          "returned",
+          "offset",
+          "nextOffset",
+          "jobs"
+        ]
+      },
+      "annotations": {
+        "title": "Search jobs",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_employer",
+      "title": "Get employer",
+      "description": "Check whether a company is on the UK or Dutch visa-sponsor register, and see the legal entity it is registered under, the date checked, its UK visa routes, its open AI roles, how many postings mention sponsorship or say it can't sponsor, and stated pay. Use this for questions like \"does Monzo sponsor visas?\". Accepts a brand name or a legal name. This covers the employers we track, not the whole register: a company we don't list may still be on one, and the result links to the official registers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "description": "Company name, or the legal name on a register, such as Monzo or Roofoods."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "asOf": {
+            "type": "string",
+            "description": "Date the data was last refreshed."
+          },
+          "registersChecked": {
+            "type": "object",
+            "description": "Date each country's register or data was last checked."
+          },
+          "note": {
+            "type": "string",
+            "description": "What being on a register does and doesn't mean. Pass this on to the user."
+          },
+          "found": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "description": "Why there's no single match, and what to do next."
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Possible matches when the name is ambiguous."
+          },
+          "officialRegisters": {
+            "type": "object",
+            "description": "Official register links, when the company isn't in our list."
+          },
+          "employer": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "onRegister": {
+                "type": "object",
+                "description": "Register entries by country. Empty means on neither register."
+              },
+              "countries": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "openRoles": {
+                "type": "integer"
+              },
+              "jobBoardTracked": {
+                "type": "boolean",
+                "description": "false: a known employer on a register whose job board we don't read, so openRoles says nothing about its hiring."
+              },
+              "postingsMentioningVisa": {
+                "type": "integer"
+              },
+              "postingsMentioningRelocation": {
+                "type": "integer"
+              },
+              "postingsSayingNoSponsorship": {
+                "type": "integer"
+              },
+              "statedPay": {
+                "type": "object"
+              },
+              "lastSeen": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Last day it had open roles."
+              },
+              "careersUrl": {
+                "type": "string"
+              },
+              "page": {
+                "type": "string"
+              },
+              "jobs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "company": {
+                      "type": "string"
+                    },
+                    "roleType": {
+                      "type": "string"
+                    },
+                    "seniority": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "countries": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "location": {
+                      "type": "string"
+                    },
+                    "pay": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Stated pay, only when the posting gives it."
+                    },
+                    "visaMentioned": {
+                      "type": "boolean",
+                      "description": "The posting itself mentions visa sponsorship."
+                    },
+                    "visaQuote": {
+                      "type": "string"
+                    },
+                    "relocation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "offered or not_offered; null when the posting doesn't say."
+                    },
+                    "relocationQuote": {
+                      "type": "string"
+                    },
+                    "localResidenceRequired": {
+                      "type": "boolean",
+                      "description": "The posting says the candidate must already live in the country."
+                    },
+                    "residencyQuote": {
+                      "type": "string"
+                    },
+                    "languageRequired": {
+                      "type": "object",
+                      "description": "Dutch or German, each required or preferred, only when the posting says so."
+                    },
+                    "onRegisterAs": {
+                      "type": "object",
+                      "description": "Legal entity on each sponsor register. Empty for a role only in Germany."
+                    },
+                    "firstSeen": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "First day the role was listed (YYYY-MM-DD)."
+                    },
+                    "page": {
+                      "type": "string",
+                      "description": "The role's page on AI Expat Jobs."
+                    },
+                    "employerPage": {
+                      "type": "string"
+                    },
+                    "apply": {
+                      "type": "string",
+                      "description": "The employer's own posting."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "title",
+                    "company",
+                    "countries",
+                    "location",
+                    "page",
+                    "apply"
+                  ]
+                },
+                "description": "Up to 25 of its open roles, newest first."
+              }
+            },
+            "required": [
+              "name",
+              "onRegister",
+              "countries",
+              "openRoles",
+              "jobBoardTracked",
+              "page",
+              "jobs"
+            ]
+          }
+        },
+        "required": [
+          "source",
+          "asOf",
+          "note",
+          "found"
+        ]
+      },
+      "annotations": {
+        "title": "Get employer",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_new_jobs",
+      "title": "List new jobs",
+      "description": "List roles first listed in the last few days, newest first. Use this for requests like \"what AI jobs at visa sponsors are new this week?\", or to check back for new roles. Being on a register means the employer can sponsor, not that the role does.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "default": 7,
+            "description": "How many days back to look (1 to 30). Default 7."
+          },
+          "country": {
+            "type": "string",
+            "enum": [
+              "UK",
+              "NL",
+              "DE"
+            ],
+            "description": "UK, NL (Netherlands) or DE (Germany)."
+          },
+          "role_type": {
+            "type": "string",
+            "enum": [
+              "ai_eng",
+              "fde",
+              "research",
+              "data_science"
+            ],
+            "description": "ai_eng: AI and ML engineering. fde: forward-deployed engineering. research: AI research. data_science: data science."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "description": "Most roles to return (1 to 50). Default 20."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Roles to skip, for paging. Use nextOffset from the last result."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "asOf": {
+            "type": "string",
+            "description": "Date the data was last refreshed."
+          },
+          "registersChecked": {
+            "type": "object",
+            "description": "Date each country's register or data was last checked."
+          },
+          "note": {
+            "type": "string",
+            "description": "What being on a register does and doesn't mean. Pass this on to the user."
+          },
+          "total": {
+            "type": "integer",
+            "description": "Roles matching the filters."
+          },
+          "returned": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "nextOffset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Pass as offset for the next page; null on the last page."
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "company": {
+                  "type": "string"
+                },
+                "roleType": {
+                  "type": "string"
+                },
+                "seniority": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "countries": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "location": {
+                  "type": "string"
+                },
+                "pay": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Stated pay, only when the posting gives it."
+                },
+                "visaMentioned": {
+                  "type": "boolean",
+                  "description": "The posting itself mentions visa sponsorship."
+                },
+                "visaQuote": {
+                  "type": "string"
+                },
+                "relocation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "offered or not_offered; null when the posting doesn't say."
+                },
+                "relocationQuote": {
+                  "type": "string"
+                },
+                "localResidenceRequired": {
+                  "type": "boolean",
+                  "description": "The posting says the candidate must already live in the country."
+                },
+                "residencyQuote": {
+                  "type": "string"
+                },
+                "languageRequired": {
+                  "type": "object",
+                  "description": "Dutch or German, each required or preferred, only when the posting says so."
+                },
+                "onRegisterAs": {
+                  "type": "object",
+                  "description": "Legal entity on each sponsor register. Empty for a role only in Germany."
+                },
+                "firstSeen": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "First day the role was listed (YYYY-MM-DD)."
+                },
+                "page": {
+                  "type": "string",
+                  "description": "The role's page on AI Expat Jobs."
+                },
+                "employerPage": {
+                  "type": "string"
+                },
+                "apply": {
+                  "type": "string",
+                  "description": "The employer's own posting."
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "company",
+                "countries",
+                "location",
+                "page",
+                "apply"
+              ]
+            }
+          }
+        },
+        "required": [
+          "source",
+          "asOf",
+          "note",
+          "total",
+          "returned",
+          "offset",
+          "nextOffset",
+          "jobs"
+        ]
+      },
+      "annotations": {
+        "title": "List new jobs",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "resources": [],
+  "prompts": []
+}
